@@ -71,7 +71,7 @@ function countOrdinal(el: HTMLElement) {
   }
   const proxy = { value: 0 };
   el.textContent = ordinalLabel(0);
-  animate(proxy, {
+  return animate(proxy, {
     value: to,
     duration: 480 + to * 70,
     ease: "out(4)",
@@ -86,10 +86,11 @@ function countOrdinal(el: HTMLElement) {
 
 function playStage(stage: Stage, lead: number) {
   const tl = createTimeline({ defaults: { ease: "out(3)" } });
+  let ordinal: ReturnType<typeof countOrdinal>;
 
   if (stage.ordinal) {
     if (hidden(stage.ordinal)) tl.add(stage.ordinal, { opacity: [0, 1], duration: 380 }, lead);
-    countOrdinal(stage.ordinal);
+    ordinal = countOrdinal(stage.ordinal);
   }
   if (stage.title) {
     // 预渲染时就已经在屏幕上的幕没有起始态，别先跳到 0 再淡回来（会闪一下）。
@@ -111,7 +112,10 @@ function playStage(stage: Stage, lead: number) {
   if (hidden(stage.rows)) {
     tl.add(stage.rows, { opacity: [0, 1], y: [10, 0], duration: 520, delay: stagger(18) }, lead + 220);
   }
-  return tl;
+  return () => {
+    tl.cancel();
+    ordinal?.cancel();
+  };
 }
 
 export function choreographPage(opts: { reduced?: boolean } = {}): Choreo {
@@ -125,7 +129,7 @@ export function choreographPage(opts: { reduced?: boolean } = {}): Choreo {
 
   const startedAt = Date.now();
   const rule = document.querySelector<HTMLElement>("[data-scroll-rule]");
-  const timelines: { cancel: () => void }[] = [];
+  const cancelStages: (() => void)[] = [];
 
   // 先把首屏以下压到起始态；已经在视口里的那几幕不动，交给 IO 立刻播。
   for (const stage of stages) {
@@ -157,7 +161,7 @@ export function choreographPage(opts: { reduced?: boolean } = {}): Choreo {
           0.9,
         );
         // 首屏还没演完就让位，两段动画不要叠在一起。
-        timelines.push(playStage(stage, Date.now() - startedAt < 900 ? 420 : 0));
+        cancelStages.push(playStage(stage, Date.now() - startedAt < 900 ? 420 : 0));
       }
     },
     { rootMargin: "0px 0px -12% 0px", threshold: 0.01 },
@@ -205,7 +209,7 @@ export function choreographPage(opts: { reduced?: boolean } = {}): Choreo {
   };
 
   const onIdle = () => {
-    if (flow < 0.01) return;
+    if (disposed || flow < 0.01) return;
     flow *= 0.7;
     emitFlow(flow);
     if (flow >= 0.01) requestAnimationFrame(onIdle);
@@ -221,7 +225,13 @@ export function choreographPage(opts: { reduced?: boolean } = {}): Choreo {
       disposed = true;
       observer.disconnect();
       if (raf) cancelAnimationFrame(raf);
-      for (const tl of timelines) tl.cancel();
+      for (const cancelStage of cancelStages) cancelStage();
+      for (const stage of stages) {
+        settle(stage);
+        if (stage.progress) utils.set(stage.progress, { scaleY: 0 });
+      }
+      if (rule) utils.set(rule, { scaleX: 0 });
+      if (flow > 0) emitFlow(0);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       window.removeEventListener("scrollend", onIdle);

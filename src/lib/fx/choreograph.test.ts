@@ -120,6 +120,23 @@ describe("内容编排", () => {
     ).not.toThrow();
   });
 
+  it("关闭编排后，没滚到的标题和链接也立即可见", () => {
+    stubMotion(false);
+    stubObserver();
+    document.body.innerHTML = stageHtml;
+    const section = document.querySelector<HTMLElement>("[data-stage]")!;
+    const title = document.querySelector<HTMLElement>("[data-stage-title]")!;
+    const row = document.querySelector<HTMLElement>("[data-reveal='row']")!;
+    vi.spyOn(section, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 2000, 100, 100));
+
+    const choreo = choreographPage({ reduced: false });
+    expect(getComputedStyle(title).opacity).toBe("0");
+    expect(getComputedStyle(row).opacity).toBe("0");
+    choreo.dispose();
+    expect(getComputedStyle(title).opacity).toBe("1");
+    expect(getComputedStyle(row).opacity).toBe("1");
+  });
+
   it("推进到幕前时编号从 00 开始数", () => {
     stubMotion(false);
     const observers = stubObserver();

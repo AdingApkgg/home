@@ -30,9 +30,12 @@ export function App() {
     revealedRef.current = true;
     // 构建期快照什么也不写：不落位、不留内联样式，hydration 时服务端与客户端一致。
     if (isBuildPrerender()) return;
-    const reduced = !fxOn || prefersReducedMotion();
-    revealPage({ reduced });
-    const choreo = choreographPage({ reduced });
+    revealPage({ reduced: !fxOn || prefersReducedMotion() });
+  }, [ready, fxOn]);
+
+  useLayoutEffect(() => {
+    if (!ready || isBuildPrerender() || !fxOn) return;
+    const choreo = choreographPage();
     return () => choreo.dispose();
   }, [ready, fxOn]);
 
