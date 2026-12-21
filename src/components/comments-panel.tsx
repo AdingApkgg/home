@@ -12,7 +12,7 @@ type LoadState = "idle" | "loading" | "ready" | "error";
 export function CommentsPanel() {
   const open = useMain((s) => s.commentsOpen);
   const setStore = useMain((s) => s.set);
-  // State (not ref) so the init effect re-runs once Radix Dialog actually
+  // State (not ref) so the init effect re-runs once the dialog portal actually
   // commits the inner DOM — useRef changes don't retrigger effects.
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const artalkRef = useRef<ArtalkInstance | null>(null);

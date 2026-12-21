@@ -18,17 +18,18 @@ export function SettingsDialog() {
         <div className="max-h-[70vh] space-y-6 overflow-y-auto px-5 py-5">
           <Section title="壁纸">
             <RadioGroup
+              aria-label="壁纸"
               value={s.coverType}
               onValueChange={(v) => {
-                set("coverType", v as typeof s.coverType);
+                set("coverType", v);
                 toast("壁纸已切换");
               }}
               className="grid-cols-2"
             >
-              <RadioGroupItem value="0" label="默认" />
-              <RadioGroupItem value="1" label="每日一图" />
-              <RadioGroupItem value="2" label="随机风景" />
-              <RadioGroupItem value="3" label="随机动漫" />
+              <RadioGroupItem value="0">默认</RadioGroupItem>
+              <RadioGroupItem value="1">每日一图</RadioGroupItem>
+              <RadioGroupItem value="2">随机风景</RadioGroupItem>
+              <RadioGroupItem value="3">随机动漫</RadioGroupItem>
             </RadioGroup>
           </Section>
 
@@ -56,13 +57,14 @@ export function SettingsDialog() {
             <div className="pt-1">
               <div className="mb-1.5 text-xs text-white/60">循环模式</div>
               <RadioGroup
+                aria-label="循环模式"
                 value={s.playerLoop}
-                onValueChange={(v) => set("playerLoop", v as typeof s.playerLoop)}
+                onValueChange={(v) => set("playerLoop", v)}
                 className="grid-cols-3"
               >
-                <RadioGroupItem value="all" label="列表" />
-                <RadioGroupItem value="one" label="单曲" />
-                <RadioGroupItem value="none" label="不循环" />
+                <RadioGroupItem value="all">列表</RadioGroupItem>
+                <RadioGroupItem value="one">单曲</RadioGroupItem>
+                <RadioGroupItem value="none">不循环</RadioGroupItem>
               </RadioGroup>
             </div>
           </Section>
@@ -93,7 +95,7 @@ function Row({
   return (
     <div className="flex items-center justify-between text-sm">
       <span className="text-white/80">{label}</span>
-      <Switch checked={checked} onCheckedChange={onChange} />
+      <Switch aria-label={label} checked={checked} onCheckedChange={onChange} />
     </div>
   );
 }

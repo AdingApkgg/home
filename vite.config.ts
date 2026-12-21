@@ -23,7 +23,7 @@ export default defineConfig({
           // three 只被星尘层的动态 chunk 用到，同理留在自己的块里。
           if (/node_modules\/three\//.test(id)) return;
           if (/node_modules\/(react|react-dom)\//.test(id)) return "react";
-          if (id.includes("@radix-ui")) return "ui";
+          if (id.includes("/node_modules/@base-ui/")) return "ui";
           return "vendors";
         },
       },

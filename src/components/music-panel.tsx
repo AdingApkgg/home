@@ -39,9 +39,15 @@ export function MusicPanel() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!useMain.getState().musicIsOk || e.code !== "Space") return;
-      const el = document.activeElement as HTMLElement | null;
-      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
+      if (e.defaultPrevented || !useMain.getState().musicIsOk || e.code !== "Space") return;
+      const el = document.activeElement;
+      if (
+        el instanceof HTMLElement &&
+        (el.matches("button, input, select, textarea, [role='switch'], [role='radio']") ||
+          el.isContentEditable)
+      ) {
+        return;
+      }
       e.preventDefault();
       playerRef.current?.toggle();
     };
@@ -158,11 +164,11 @@ export function MusicPanel() {
                   <VolumeIcon size={13} />
                 </button>
                 <Slider
-                  value={[Math.round(volume * 100)]}
+                  value={Math.round(volume * 100)}
                   max={100}
                   step={1}
                   aria-label="音量"
-                  onValueChange={([v]) => setVol((v ?? 0) / 100)}
+                  onValueChange={(v) => setVol(v / 100)}
                   className="w-28"
                 />
                 <span className="w-7 shrink-0 text-right text-[11px] tabular-nums text-white/70">

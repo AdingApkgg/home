@@ -73,13 +73,13 @@ export function NowPlayingFullscreen({ playerRef, onOpenPlaylist }: Props) {
   const controls = (
     <>
       <Slider
-        value={[sliderValue]}
+        value={sliderValue}
         max={1000}
         step={1}
         aria-label="播放进度"
-        onValueChange={([v]) => setScrubbing(((v ?? 0) / 1000) * safeDuration)}
-        onValueCommit={([v]) => {
-          playerRef.current?.seek(((v ?? 0) / 1000) * safeDuration);
+        onValueChange={(v) => setScrubbing((v / 1000) * safeDuration)}
+        onValueCommitted={(v) => {
+          playerRef.current?.seek((v / 1000) * safeDuration);
           setScrubbing(null);
         }}
         className="w-full"
@@ -121,11 +121,11 @@ export function NowPlayingFullscreen({ playerRef, onOpenPlaylist }: Props) {
       <div className="mx-auto mt-5 flex max-w-md items-center gap-3">
         <VolumeIcon size={16} className="shrink-0 text-white/65" />
         <Slider
-          value={[Math.round(volume * 100)]}
+          value={Math.round(volume * 100)}
           max={100}
           step={1}
           aria-label="音量"
-          onValueChange={([v]) => playerRef.current?.setVolume((v ?? 0) / 100)}
+          onValueChange={(v) => playerRef.current?.setVolume(v / 100)}
           className="flex-1"
         />
       </div>
